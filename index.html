@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אנגלית בקטנה</title>
+<meta name="theme-color" content="#1f5fd6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, one thing on screen at a time (short attention span)
+   IDEA: a single big flashcard on a desk, flipped to show the answer
+   PICTURE: the card itself with a huge word, progress dots above it
+   COLOUR and TYPE: sky ground, navy ink, sun-yellow coins, green right, coral wrong; Rubik
+   LAYOUT: top bar with coin badge, one centred column, tabs at the foot */
+:root{color-scheme:light dark;--bg:light-dark(#e6f2ff,#0e1a2b);--card:light-dark(#fff,#172840);--ink:light-dark(#13233a,#eef4fb);--mut:light-dark(#566a82,#9fb2c8);--line:light-dark(#d3e2f2,#2a3e58);--sun:#ffc83d;--sunink:#3a2a00;--ok:light-dark(#11895a,#3fd08f);--okbg:light-dark(#e3f7ec,#123a2a);--bad:light-dark(#d9482b,#ff7a5c);--badbg:light-dark(#fdeae4,#40201a);--pri:light-dark(#1f5fd6,#5b9bff);--prink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:84px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:640px;margin:0 auto}
+h1{font-size:24px;margin:0;font-weight:800}
+.coin{display:flex;align-items:center;gap:8px;background:var(--sun);color:var(--sunink);border-radius:99px;padding:6px 14px 6px 8px;font-weight:800;white-space:nowrap}
+.coin i{width:26px;height:26px;border-radius:50%;background:#fff3c4;display:grid;place-items:center;font-style:normal;font-size:14px}
+.coin.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.coin.pop{animation:none}}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 2px 0 var(--line),0 12px 30px -18px #0b2a5a55}
+.hero{text-align:center;padding:30px 22px}
+.hero h2{font-size:clamp(30px,8vw,44px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.big{width:100%;min-height:64px;font-size:22px;background:var(--pri);color:var(--prink);border-radius:18px;margin-top:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.lbl{font-weight:700;margin:16px 0 8px}
+.chip{background:transparent;border:2px solid var(--line);font-weight:500;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--prink);font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
+.dots b{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots b.ok{background:var(--ok)}.dots b.no{background:var(--bad)}.dots b.now{outline:3px solid var(--pri);outline-offset:2px}
+.q{font-size:clamp(40px,12vw,68px);font-weight:800;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
+.qline{display:flex;align-items:center;justify-content:center;gap:12px}
+.icon{width:52px;height:52px;padding:0;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none}
+.icon svg{width:26px;height:26px}
+.ansrow{display:flex;gap:8px;margin-top:20px}
+.ansrow input{flex:1;min-height:58px;font-size:22px;border:2px solid var(--line);border-radius:16px;padding:0 14px;background:var(--bg)}
+#mic{width:58px;height:58px;background:var(--pri);color:var(--prink)}
+#mic.on{background:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #d9482b33}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
+.go{background:var(--pri);color:var(--prink);min-height:56px;font-size:19px}
+.ghost{background:transparent;border:2px solid var(--line)}
+.fb{margin-top:18px;border-radius:18px;padding:16px;text-align:center}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb .t{font-size:22px;font-weight:800}
+.fb.ok .t{color:var(--ok)}.fb.no .t{color:var(--bad)}
+.pair{font-size:28px;font-weight:800;margin:8px 0 2px}
+.pair span{direction:ltr;unicode-bidi:isolate}
+textarea{width:100%;min-height:130px;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--bg);font-size:16px}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li .en{direction:ltr;font-weight:700;flex:0 0 auto}
+.list li .he{flex:1;color:var(--mut)}
+.list li input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;flex:1}
+.x{min-height:40px;padding:0 12px;background:transparent;color:var(--bad);border:2px solid var(--line)}
+.stars{color:var(--sun);letter-spacing:1px;font-size:14px;white-space:nowrap}
+.meter{height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.meter b{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:14px}
+.days div{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:13px}
+.days div b{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:3px}
+.wk{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk .n{flex:1}
+.paid{background:var(--okbg);color:var(--ok);border:0}
+.status{margin-top:10px;font-weight:500}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;font-weight:500;color:var(--mut)}
+nav button[aria-current=true]{color:var(--pri);font-weight:800}
+[hidden]{display:none!important}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body>
+<header><h1>אנגלית בקטנה</h1><div class="coin" id="coin" title="נקודות השבוע"><i>★</i><span id="coinTxt">0 נק'</span></div></header>
+
+<main class="wrap">
+<!-- HOME -->
+<section id="home">
+  <div class="card hero">
+    <h2>מוכנה לסבב?</h2>
+    <div class="mut">כל מילה נכונה = נקודה. 100 נקודות = 20 ₪</div>
+    <div class="lbl">כמה מילים?</div>
+    <div class="row" style="justify-content:center" id="optN"></div>
+    <div class="lbl">כיוון</div>
+    <div class="row" style="justify-content:center" id="optDir"></div>
+    <div class="lbl">אילו מילים?</div>
+    <div class="row" style="justify-content:center" id="optPool"></div>
+    <button class="big" id="start">מתחילים!</button>
+    <div class="small mut status" id="poolInfo"></div>
+  </div>
+  <p class="small mut" id="sync" style="text-align:center"></p>
+</section>
+
+<!-- PLAY -->
+<section id="play" hidden>
+  <div class="dots" id="dots"></div>
+  <div class="card hero">
+    <div class="mut" id="qhint"></div>
+    <div class="qline"><div class="q" id="q"></div>
+      <button class="icon" id="sayQ" aria-label="השמעת המילה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+    <div id="actions">
+      <div class="ansrow">
+        <input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="icon" id="mic" hidden aria-label="לענות בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <div class="small mut" id="micHint" style="margin-top:6px"></div>
+      <div class="two"><button class="go" id="check">בדיקה</button><button class="ghost" id="skip">לא יודעת</button></div>
+    </div>
+    <div id="fb" class="fb" hidden></div>
+  </div>
+</section>
+
+<!-- DONE -->
+<section id="done" hidden>
+  <div class="card hero">
+    <h2 id="doneT"></h2>
+    <div class="mut" id="doneS"></div>
+    <ul class="list" id="doneL" style="text-align:start"></ul>
+    <button class="big" id="again">עוד סבב</button>
+    <div class="two" style="grid-template-columns:1fr 1fr"><button class="ghost" id="redoMiss">לתרגל את הטעויות</button><button class="ghost" id="toHome">חזרה</button></div>
+  </div>
+</section>
+
+<!-- WORDS -->
+<section id="words" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:26px">הוספת מילים</h2>
+    <div class="small mut">שורה לכל מילה, אנגלית ועברית: <b dir="ltr">dog - כלב</b>. כמה פירושים מפרידים בפסיק: <b>קל, לא כבד</b>. יש דף מילים מבית הספר? מצלמים ושולחים לאבא, והמילים יופיעו כאן.</div>
+    <textarea id="txt" placeholder="happy - שמח&#10;kitchen - מטבח&#10;window - חלון" style="margin-top:12px"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="go" id="parse">הוספה</button>
+      <label class="ghost" style="display:inline-flex;align-items:center;border-radius:14px;padding:0 16px;min-height:48px;font-weight:700;cursor:pointer">קובץ טקסט<input type="file" id="file" accept=".txt,.csv,text/plain" hidden></label>
+    </div>
+    <div class="small status" id="addStatus"></div>
+    <div id="preview" hidden>
+      <div class="lbl">בדיקה לפני שמירה (אפשר לתקן)</div>
+      <ul class="list" id="prevL"></ul>
+      <button class="big" id="savePrev">שמירה</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 4px;font-size:22px">המילים שלי <span class="mut small" id="myCount"></span></h2>
+    <div class="small mut">כוכבים = כמה המילה כבר יושבת (5 = שולטת). <span id="builtCount"></span></div>
+    <ul class="list" id="myL"></ul>
+  </div>
+</section>
+
+<!-- POINTS -->
+<section id="points" hidden>
+  <div class="card hero">
+    <div class="mut">השבוע (ראשון עד שבת)</div>
+    <h2 id="wkPts"></h2>
+    <div style="font-size:28px;font-weight:800;color:var(--ok)" id="wkNis"></div>
+    <div class="meter"><b id="wkBar"></b></div>
+    <div class="small mut" id="wkTo"></div>
+    <div class="days" id="days"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 4px;font-size:22px">שבועות קודמים</h2>
+    <div class="small mut">נקודה = 20 אגורות. כל מילה נותנת נקודה פעם אחת ביום, אז תרגול חוזר עוזר לזכור אבל לא מכפיל כסף.</div>
+    <div id="weeks"></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 4px;font-size:22px">גיבוי</h2>
+    <div class="small mut">הכל נשמר בטלפון הזה בלבד. לפני החלפת טלפון או ניקוי נתוני Chrome: מעתיקים את קוד הגיבוי ושומרים אותו. בטלפון החדש מדביקים ולוחצים "שחזור".</div>
+    <textarea id="bk" dir="ltr" style="min-height:80px;margin-top:10px;font-size:13px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="go" id="bkMake">יצירת קוד גיבוי</button><button class="ghost" id="bkLoad">שחזור</button></div>
+    <div class="small status" id="bkStatus"></div>
+  </div>
+</section>
+</main>
+
+<nav><button id="nPlay" aria-current="true">תרגול</button><button id="nWords">מילים</button><button id="nPoints">נקודות וכסף</button></nav>
+
+<script src="words.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const RAW="apple:תפוח|bag:תיק|bread:לחם|brother:אח|build:לבנות|busy:עסוק|buy:לקנות|careful:זהיר|carry:לשאת/לסחוב|catch:לתפוס|cheap:זול|choose:לבחור|city:עיר|clean:נקי/לנקות|climb:לטפס|close:לסגור/קרוב|cloud:ענן|cold:קר|country:מדינה/ארץ|cry:לבכות|dangerous:מסוכן|dark:חשוך/כהה|dream:חלום/לחלום|dress:שמלה|drink:לשתות/משקה|early:מוקדם|earth:כדור הארץ/אדמה|easy:קל|empty:ריק|enjoy:ליהנות|enough:מספיק|every:כל|famous:מפורסם|far:רחוק|fast:מהר/מהיר|favorite:אהוב/מועדף|feel:להרגיש|field:שדה/מגרש|find:למצוא|finish:לסיים|floor:רצפה/קומה|forget:לשכוח|free:חופשי/חינם|friend:חבר/חברה|funny:מצחיק|future:עתיד|garden:גינה/גן|gift:מתנה|glad:שמח|grow:לגדול/לגדל|guess:לנחש/ניחוש|healthy:בריא|heavy:כבד|help:לעזור/עזרה|hide:להתחבא/להסתיר|hungry:רעב|hurt:לפגוע/כואב|idea:רעיון|important:חשוב|island:אי|join:להצטרף|journey:מסע|key:מפתח|kind:נחמד/סוג|kitchen:מטבח|know:לדעת/להכיר|late:מאוחר|laugh:לצחוק|learn:ללמוד|leave:לעזוב|library:ספרייה|light:אור/קל|lose:להפסיד/לאבד|loud:רועש/חזק|lucky:בר מזל/מזל|meet:לפגוש|middle:אמצע|mistake:טעות|money:כסף|month:חודש|neighbor:שכן/שכנה|noise:רעש|often:לעתים קרובות/הרבה פעמים|pay:לשלם|people:אנשים|picture:תמונה|poor:עני/מסכן|prepare:להכין|quiet:שקט|ready:מוכן|remember:לזכור|rich:עשיר|river:נהר|road:כביש/דרך|rule:חוק/כלל|safe:בטוח|sea:ים|send:לשלוח|share:לשתף/לחלוק|shop:חנות|short:קצר/נמוך|sick:חולה|sky:שמיים|sleep:לישון/שינה|slow:איטי/לאט|smell:להריח/ריח|soft:רך|strong:חזק|teach:ללמד|tell:לספר/להגיד|tired:עייף|together:ביחד/יחד|travel:לטייל/לנסוע|true:נכון/אמיתי|understand:להבין|village:כפר|wait:לחכות|warm:חם|weak:חלש|weather:מזג אוויר|win:לנצח/לזכות|world:עולם|worried:מודאג|wrong:לא נכון/טועה|young:צעיר|answer:תשובה/לענות|believe:להאמין|borrow:לשאול/ללוות|change:לשנות/שינוי|different:שונה|explain:להסביר|hope:לקוות/תקווה|interesting:מעניין|surprise:הפתעה|visit:לבקר/ביקור";
+const BUILT=RAW.split('|').map(x=>{const[en,he]=x.split(':');return{id:'b-'+slug(en),en,he:he.split('/'),src:'b'}});
+const HOME=(Array.isArray(window.HOME_WORDS)?window.HOME_WORDS:[]).filter(x=>x&&x.en&&x.he).map(x=>({id:'h-'+slug(x.en),en:String(x.en).toLowerCase(),he:Array.isArray(x.he)?x.he:[x.he],src:'h',list:x.list||''}));
+const RATE=0.2,IV=[0,1,2,4,7,14];
+const S={words:{},prog:{},days:{},paid:{}};
+const LK='eng-app-v1';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,alts=[];
+
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j)for(const k in S)S[k]=j[k]||{}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+function put(kind,id,val){S[kind][id]=val;saveLocal()}
+function del(kind,id){delete S[kind][id];saveLocal()}
+
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseDay=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const weekOf=k=>{const d=parseDay(k);d.setDate(d.getDate()-d.getDay());return day(d)};
+const dayPts=k=>((S.days[k]||{}).ids||[]).length;
+const weekPts=wk=>Object.keys(S.days).filter(k=>weekOf(k)===wk).reduce((a,k)=>a+dayPts(k),0);
+const nis=p=>(p*RATE).toFixed(2)+' ₪';
+function earn(id){const k=day();const ids=(S.days[k]||{}).ids||[];if(ids.includes(id))return false;put('days',k,{ids:[...ids,id]});return true}
+
+const allWords=()=>{const m=new Map();for(const w of[...BUILT,...HOME,...Object.values(S.words)])m.set(slug(w.en),w);return[...m.values()]};
+let opt={n:8,dir:'en',pool:'all'};
+try{Object.assign(opt,JSON.parse(localStorage.getItem(LK+'-opt')||'{}'))}catch(e){}
+function pool(){let w=allWords();if(opt.pool==='mine')w=w.filter(x=>x.src!=='b');if(opt.pool==='grade')w=w.filter(x=>x.src==='b');if(opt.pool==='miss')w=w.filter(x=>{const p=S.prog[x.id];return p&&p.wrong>0&&p.box<3});return w}
+function pick(list,n){const now=Date.now();const sc=w=>{const p=S.prog[w.id];if(!p)return 2+Math.random();if(p.box===0)return Math.random()*.5;if(p.last+IV[p.box]*864e5<=now)return 1+Math.random();return 3+p.box+Math.random()};return[...list].sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
+
+/* ---------- home ---------- */
+function chips(el,key,items){el.innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${opt[key]==v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;opt[key]=key==='n'?+b.dataset.v:b.dataset.v;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome()}}
+function renderHome(){chips($('#optN'),'n',[[5,'5'],[8,'8'],[10,'10']]);chips($('#optDir'),'dir',[['en','אנגלית ← עברית'],['he','עברית ← אנגלית']]);
+  chips($('#optPool'),'pool',[['all','הכל'],['mine','מבית הספר ושלי'],['grade','מאגר כיתה ו'],['miss','טעויות']]);
+  const n=pool().length;$('#poolInfo').textContent=n?`${n} מילים במאגר הזה`:(opt.pool==='miss'?'אין טעויות לתרגל. כל הכבוד!':'אין עדיין מילים כאן. מוסיפים בלשונית "מילים".');$('#start').disabled=!n;$('#start').style.opacity=n?1:.5}
+function renderCoin(){const p=weekPts(weekOf(day()));$('#coinTxt').textContent=`${p} נק' · ${nis(p)}`}
+function setSync(){$('#sync').textContent='ההתקדמות נשמרת בטלפון הזה.'+(HOME.length?` יש ${HOME.length} מילים מדפי בית הספר.`:'')}
+
+/* ---------- play ---------- */
+let G={list:[],i:0,res:[],earned:0,busy:false,done:false};
+function show(id){for(const s of['home','play','done','words','points'])$('#'+s).hidden=s!==id;const tab={home:'nPlay',play:'nPlay',done:'nPlay',words:'nWords',points:'nPoints'}[id];for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.id===tab);window.scrollTo(0,0)}
+function start(list){if(!list.length)return;G={list,i:0,res:[],earned:0,busy:false,done:false};show('play');card()}
+function dots(){$('#dots').innerHTML=G.list.map((_,i)=>`<b class="${G.res[i]?(G.res[i].ok?'ok':'no'):''} ${i===G.i?'now':''}"></b>`).join('')}
+const heAlts=w=>w.he.flatMap(h=>h.split(/[\/,;]/)).map(s=>s.trim()).filter(Boolean);
+function card(){const w=G.list[G.i],en=opt.dir==='en';G.done=false;
+  $('#q').textContent=en?w.en:w.he[0];$('#q').dir=en?'ltr':'rtl';
+  $('#qhint').textContent=en?'מה זה בעברית?':'איך אומרים באנגלית?';
+  const a=$('#ans');a.value='';a.dir=en?'rtl':'ltr';a.placeholder=en?'הפירוש בעברית':'English word';
+  alts=[];stopRec();
+  $('#micHint').textContent=SR?'לוחצים על המיקרופון ואומרים, או מקלידים.':'';
+  $('#fb').hidden=true;$('#actions').hidden=false;dots();
+  if(matchMedia('(pointer:fine)').matches)a.focus({preventScroll:true})}
+function norm(s,lang){s=String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+  if(lang==='he')s=s.replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]));else s=s.replace(/^(to|a|an|the) /,'');return s}
+function variants(s,lang){const v=[s];if(lang==='he'&&s.length>2&&/^[הל]/.test(s))v.push(s.slice(1));return v}
+function localMatch(ans,targets,lang){const a=norm(ans,lang);if(!a)return false;const va=variants(a,lang),words=a.split(' ');
+  return targets.some(t=>{const n=norm(t,lang);if(!n)return false;return variants(n,lang).some(x=>va.includes(x)||(x.length>2&&!x.includes(' ')&&words.includes(x))||(x.includes(' ')&&a.includes(x)))})}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+function check(skip,self){if(G.busy||G.done)return;const w=G.list[G.i],en=opt.dir==='en',ans=$('#ans').value.trim();if(!ans&&!skip)return;
+  G.busy=true;stopRec();let ok=false;const targets=en?heAlts(w):[w.en];
+  if(!skip){const tries=[ans,...alts.filter(a=>a&&a!==ans)];ok=tries.some(a=>localMatch(a,targets,en?'he':'en'))}
+  grade(w,ok,ans,'',skip);G.busy=false}
+function grade(w,ok,ans,note,skip,self){G.done=true;const p={...(S.prog[w.id]||{box:0,right:0,wrong:0})};p.last=Date.now();
+  if(ok){p.box=Math.min(p.box+1,5);p.right++}else{p.box=0;p.wrong++}put('prog',w.id,p);
+  const got=ok&&!self&&earn(w.id);if(got){G.earned++;renderCoin();const c=$('#coin');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+  G.res[G.i]={w,ok};dots();
+  const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
+  const head=self?'סומן כנכון (בלי נקודה, כדי שיהיה הוגן)':ok?(got?'נכון! +1 נקודה':'נכון! (על המילה הזו כבר קיבלת נקודה היום)'):(skip?'זה בסדר, הנה התשובה:':'כמעט! הנה התשובה:');
+  fb.innerHTML=`<div class="t">${esc(head)}</div>${!ok&&ans?`<div class="small mut">${alts.length?'שמעתי':'כתבת'}: ${esc(ans)}</div>`:''}
+   <div class="pair"><span>${esc(w.en)}</span> = ${esc(heAlts(w).join(' / '))}</div>
+   <button class="big" id="next">${G.i+1<G.list.length?'הבאה':'לסיכום'}</button>
+   ${!ok&&!skip?'<button class="ghost" id="mine" style="margin-top:10px;width:100%">התכוונתי לזה בדיוק</button>':''}`;
+  fb.hidden=false;$('#actions').hidden=true;$('#next').onclick=next;$('#next').focus({preventScroll:true});
+  const m=$('#mine');if(m)m.onclick=()=>{G.res[G.i]=null;const p2={...S.prog[w.id]};p2.box=Math.min((p2.box||0)+1,5);p2.wrong=Math.max(0,(p2.wrong||1)-1);p2.right=(p2.right||0)+1;put('prog',w.id,p2);G.res[G.i]={w,ok:true};dots();m.remove();fb.className='fb ok';fb.querySelector('.t').textContent='סומן כנכון (בלי נקודה, כדי שיהיה הוגן)'};
+  if(ok)ding();
+  say(ok?[{text:'Correct!',language:'en'}]:[{text:w.en,language:'en'},{text:heAlts(w)[0],language:'he'}])}
+function next(){G.i++;if(G.i<G.list.length)card();else finish()}
+function finish(){const r=G.res.filter(Boolean),ok=r.filter(x=>x.ok).length;
+  $('#doneT').textContent=ok===r.length?'מושלם! כל המילים נכונות':ok>=r.length/2?`יפה מאוד! ${ok} מתוך ${r.length}`:`${ok} מתוך ${r.length}. עוד סבב וזה יושב`;
+  $('#doneS').textContent=`+${G.earned} נקודות בסבב הזה (${nis(G.earned)})`;
+  $('#doneL').innerHTML=r.map(x=>`<li><span class="stars" style="color:${x.ok?'var(--ok)':'var(--bad)'}">${x.ok?'✓':'✗'}</span><span class="en">${esc(x.w.en)}</span><span class="he">${esc(x.w.he[0])}</span></li>`).join('');
+  $('#redoMiss').hidden=ok===r.length;show('done')}
+
+/* ---------- sound ---------- */
+let ac;function ding(){try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+function fallbackSay(lines){try{speechSynthesis.cancel();lines.forEach(l=>{const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='he'?'he-IL':'en-US';u.rate=.9;speechSynthesis.speak(u)})}catch(e){}}
+const say=fallbackSay;
+
+/* ---------- speech recognition (Chrome) ---------- */
+function setMic(on){listening=on;$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'עצירה':'לענות בקול')}
+function stopRec(){if(rec){try{rec.abort()}catch(e){}rec=null}setMic(false)}
+$('#mic').hidden=!SR;
+$('#mic').onclick=()=>{if(!SR||G.done)return;if(listening){try{rec&&rec.stop()}catch(e){}return}
+  try{speechSynthesis.cancel()}catch(e){}
+  $('#ans').value='';alts=[];const r=new SR();rec=r;
+  r.lang=opt.dir==='en'?'he-IL':'en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+  r.onstart=()=>setMic(true);
+  let last='';
+  r.onresult=e=>{if(rec!==r||G.done)return;const res=e.results[e.results.length-1],t=res[0].transcript.trim();if(t){last=t;$('#ans').value=t}
+    if(res.isFinal&&last){alts=[...res].map(a=>a.transcript.trim()).filter(Boolean);$('#ans').value=last;check()}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')$('#micHint').textContent='צריך לאשר מיקרופון ל-Chrome. בינתיים אפשר להקליד.';else if(e.error==='no-speech')$('#micHint').textContent='לא שמעתי. לוחצים שוב ומדברים קרוב לטלפון.'};
+  r.onend=()=>{if(rec===r){rec=null;setMic(false);if(!G.done&&last){$('#ans').value=last;check()}}};
+  try{r.start()}catch(e){setMic(false)}};
+
+/* ---------- words ---------- */
+const HE=/[֐-׿]/,LAT=/[A-Za-z]/;
+function parseText(t){const out=[];
+  for(let line of t.split(/\r?\n/)){line=line.replace(/^\s*\d+[.)]\s*/,'').trim();if(!line)continue;
+    if(HE.test(line)&&LAT.test(line)){const en=line.replace(/[^A-Za-z' \-]/g,' ').replace(/\s+-\s+|\s+/g,' ').replace(/^[\s\-']+|[\s\-']+$/g,'');
+      const he=line.replace(/[A-Za-z']/g,'').split(/[\/,;]/).map(s=>s.replace(/^[\s\-=:–—\t.]+|[\s\-=:–—\t.]+$/g,'')).filter(Boolean);out.push({en:en.toLowerCase(),he})}
+    else for(const p of line.split(/[,;\t]/).map(s=>s.trim()).filter(Boolean))out.push(HE.test(p)?{en:'',he:[p]}:{en:p.toLowerCase(),he:[]})}
+  return out}
+let prev=[];
+function status(t,spin){$('#addStatus').innerHTML=(spin?'<span class="spin"></span> ':'')+esc(t)}
+function fillMissing(items){const known=new Map(allWords().map(w=>[slug(w.en),w]));
+  const out=items.map(x=>{if(x.en&&!x.he.length){const k=known.get(slug(x.en));if(k)return{en:x.en,he:[...k.he]}}if(!x.en&&x.he.length){const k=allWords().find(w=>heAlts(w).some(h=>norm(h,'he')===norm(x.he[0],'he')));if(k)return{en:k.en,he:x.he}}return x});
+  if(out.some(x=>!x.en||!x.he.length))status('לחלק מהמילים חסר תרגום: משלימים בשדה הריק למטה.');return out}
+function showPrev(items){prev=items;$('#preview').hidden=!items.length;
+  $('#prevL').innerHTML=items.map((x,i)=>`<li><input dir="ltr" data-i="${i}" data-k="en" value="${esc(x.en)}" aria-label="אנגלית"><input data-i="${i}" data-k="he" value="${esc(x.he.join(' / '))}" aria-label="עברית"><button class="x" data-del="${i}" aria-label="הסרה">✕</button></li>`).join('');
+  if(items.length)status(`נמצאו ${items.length} מילים. בודקים ושומרים.`)}
+$('#prevL').oninput=e=>{const t=e.target;if(!t.dataset.k)return;const x=prev[+t.dataset.i];if(t.dataset.k==='en')x.en=t.value.trim().toLowerCase();else x.he=t.value.split(/[\/,;]/).map(s=>s.trim()).filter(Boolean)};
+$('#prevL').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;prev.splice(+b.dataset.del,1);showPrev(prev)};
+$('#parse').onclick=()=>{const items=parseText($('#txt').value);if(!items.length){status('לא נמצאו מילים.');return}showPrev(fillMissing(items))};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.type.startsWith('image/')){status('תמונות שולחים לאבא, והמילים יתווספו לאפליקציה.');return}
+  const t=await f.text();$('#txt').value=t;const items=parseText(t);if(!items.length){status('לא נמצאו מילים בקובץ.');return}showPrev(fillMissing(items))};
+$('#bkMake').onclick=()=>{try{$('#bk').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#bk').select();navigator.clipboard&&navigator.clipboard.writeText($('#bk').value).then(()=>{$('#bkStatus').textContent='הקוד הועתק. שומרים אותו בהודעה לעצמך.'}).catch(()=>{$('#bkStatus').textContent='מסמנים את הקוד ומעתיקים.'})}catch(e){$('#bkStatus').textContent='יצירת הגיבוי נכשלה.'}};
+$('#bkLoad').onclick=()=>{const b=$('#bkLoad');try{const j=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))));if(!j||typeof j!=='object'||!j.days)throw 0;
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='בטוח? זה מחליף את מה שיש';return}
+  for(const k in S)S[k]=j[k]||{};saveLocal();renderAll();b.textContent='שחזור';delete b.dataset.armed;$('#bkStatus').textContent='שוחזר!'}catch(e){$('#bkStatus').textContent='הקוד לא תקין.'}};
+$('#savePrev').onclick=()=>{let n=0;for(const x of prev){const id='w-'+slug(x.en);if(id==='w-'||!x.he.length)continue;put('words',id,{id,en:x.en,he:x.he,src:'m',added:Date.now()});n++}
+  const skipped=prev.length-n;prev=[];$('#preview').hidden=true;$('#txt').value='';status(`נשמרו ${n} מילים.`+(skipped?` ${skipped} דולגו כי חסר בהן תרגום.`:''));renderWords();renderHome()};
+function stars(id){const b=(S.prog[id]||{}).box||0;return '★'.repeat(b)+'☆'.repeat(5-b)}
+function renderWords(){const mine=Object.values(S.words).sort((a,b)=>(b.added||0)-(a.added||0));$('#myCount').textContent=`(${mine.length})`;
+  $('#builtCount').textContent=`ועוד ${HOME.length} מילים מדפי בית הספר ו-${BUILT.length} מילים במאגר כיתה ו.`;
+  $('#myL').innerHTML=mine.length?mine.map(w=>`<li><span class="en">${esc(w.en)}</span><span class="he">${esc(w.he.join(' / '))}</span><span class="stars">${stars(w.id)}</span><button class="x" data-rm="${esc(w.id)}" aria-label="מחיקה">✕</button></li>`).join(''):'<li class="mut">עוד אין. מוסיפים למעלה.</li>'}
+$('#myL').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(b.dataset.armed){del('words',b.dataset.rm);renderWords();renderHome()}else{b.dataset.armed=1;b.textContent='למחוק?'}};
+
+/* ---------- points ---------- */
+const DN=['א','ב','ג','ד','ה','ו','ש'];
+function renderPoints(){const wk=weekOf(day()),p=weekPts(wk);$('#wkPts').textContent=`${p} נקודות`;$('#wkNis').textContent=nis(p);
+  $('#wkBar').style.width=Math.min(100,p)+'%';$('#wkTo').textContent=p<100?`עוד ${100-p} נקודות עד 20 ₪`:'עברת את ה-20 ₪ השבוע!';
+  const base=parseDay(wk),vals=DN.map((_,i)=>{const d=new Date(base);d.setDate(d.getDate()+i);return dayPts(day(d))}),mx=Math.max(10,...vals);
+  $('#days').innerHTML=vals.map((v,i)=>`<div><span>${v||''}</span><b style="height:${v/mx*80}%"></b><span class="mut">${DN[i]}</span></div>`).join('');
+  const wks=[...new Set(Object.keys(S.days).map(weekOf))].filter(w=>w!==wk).sort().reverse();
+  $('#weeks').innerHTML=wks.length?wks.map(w=>{const pt=weekPts(w),pd=S.paid[w];const d=parseDay(w);return `<div class="wk"><div class="n"><b>שבוע ${d.getDate()}/${d.getMonth()+1}</b><div class="small mut">${pt} נקודות</div></div><b>${nis(pt)}</b><button class="${pd?'paid':'ghost'}" data-wk="${w}">${pd?'שולם ✓':'סימון ששולם'}</button></div>`}).join(''):'<p class="mut">עוד אין שבועות קודמים.</p>'}
+$('#weeks').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const w=b.dataset.wk;if(S.paid[w])del('paid',w);else put('paid',w,{paid:true,at:Date.now()});renderPoints()};
+
+function renderAll(){renderHome();renderCoin();renderWords();renderPoints()}
+
+/* ---------- events ---------- */
+$('#start').onclick=()=>start(pick(pool(),opt.n));
+$('#check').onclick=()=>check();
+$('#skip').onclick=()=>check(true);
+$('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
+$('#sayQ').onclick=()=>{const w=G.list[G.i];if(!w)return;say(opt.dir==='en'?[{text:w.en,language:'en'}]:[{text:w.he[0],language:'he'}])};
+$('#again').onclick=()=>start(pick(pool(),opt.n));
+$('#redoMiss').onclick=()=>start(G.res.filter(x=>x&&!x.ok).map(x=>x.w));
+$('#toHome').onclick=()=>{renderHome();show('home')};
+$('#nPlay').onclick=()=>{renderHome();show(G.list.length&&!$('#play').hidden?'play':'home')};
+$('#nWords').onclick=()=>{renderWords();show('words')};
+$('#nPoints').onclick=()=>{renderPoints();show('points')};
+
+loadLocal();renderAll();setSync();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body></html>
