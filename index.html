@@ -222,7 +222,7 @@ function pick(list,n){const now=Date.now();const sc=w=>{const p=S.prog[w.id];if(
 /* ---------- home ---------- */
 function chips(el,key,items){el.innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${opt[key]==v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;opt[key]=key==='n'?+b.dataset.v:b.dataset.v;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome()}}
 function renderHome(){chips($('#optN'),'n',[[5,'5'],[8,'8'],[10,'10']]);chips($('#optDir'),'dir',[['en','אנגלית ← עברית'],['he','עברית ← אנגלית']]);
-  chips($('#optPool'),'pool',[['school','👑 המילים של עופרי המלכה'],['all','הכל'],['mine','מילים שהוספתי'],['grade','מאגר כיתה ו'],['miss','טעויות']]);
+  chips($('#optPool'),'pool',[['school','👑 המילים של המלכה'],['all','הכל'],['mine','מילים שהוספתי'],['grade','מאגר כיתה ו'],['miss','טעויות']]);
   const n=pool().length;$('#poolInfo').textContent=n?`${n} מילים במאגר הזה`:(opt.pool==='miss'?'אין טעויות לתרגל. כל הכבוד!':'אין עדיין מילים כאן. מוסיפים בלשונית "מילים".');$('#start').disabled=!n;$('#start').style.opacity=n?1:.5}
 function renderCoin(){const p=weekPts(weekOf(day()));$('#coinTxt').textContent=`${p} נק' · ${nis(p)}`}
 function setSync(){$('#sync').textContent='ההתקדמות נשמרת בטלפון הזה.'+(HOME.length?` יש ${HOME.length} מילים מדפי בית הספר.`:'')}
