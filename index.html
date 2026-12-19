@@ -254,7 +254,7 @@ function check(skip,self){if(G.busy||G.done)return;const w=G.list[G.i],en=opt.di
 function grade(w,ok,ans,note,skip,self){G.done=true;const p={...(S.prog[w.id]||{box:0,right:0,wrong:0})};p.last=Date.now();
   if(ok){p.box=Math.min(p.box+1,5);p.right++}else{p.box=0;p.wrong++}put('prog',w.id,p);
   const got=ok&&!self&&earn(w.id);if(got){G.earned++;renderCoin();const c=$('#coin');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
-  G.res[G.i]={w,ok};dots();
+  G.res[G.i]={w,ok,ans:skip?'':ans};dots();
   const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
   const head=self?'סומן כנכון (בלי נקודה, כדי שיהיה הוגן)':ok?(got?'נכון! +1 נקודה':'נכון! (על המילה הזו כבר קיבלת נקודה היום)'):(skip?'זה בסדר, הנה התשובה:':'כמעט! הנה התשובה:');
   fb.innerHTML=`<div class="t">${esc(head)}</div>${!ok&&ans?`<div class="small mut">${alts.length?'שמעתי':'כתבת'}: ${esc(ans)}</div>`:''}
@@ -266,7 +266,7 @@ function grade(w,ok,ans,note,skip,self){G.done=true;const p={...(S.prog[w.id]||{
   if(ok)ding();
   say(ok?[{text:'Correct!',language:'en'}]:[{text:w.en,language:'en'},{text:heAlts(w)[0],language:'he'}])}
 function next(){G.i++;if(G.i<G.list.length)card();else finish()}
-function finish(){const r=G.res.filter(Boolean),ok=r.filter(x=>x.ok).length;
+function finish(){const r=G.res.filter(Boolean),ok=r.filter(x=>x.ok).length;report(r,ok);
   $('#doneT').textContent=ok===r.length?'מושלם! כל המילים נכונות':ok>=r.length/2?`יפה מאוד! ${ok} מתוך ${r.length}`:`${ok} מתוך ${r.length}. עוד סבב וזה יושב`;
   $('#doneS').textContent=`+${G.earned} נקודות בסבב הזה (${nis(G.earned)})`;
   $('#doneL').innerHTML=r.map(x=>`<li><span class="stars" style="color:${x.ok?'var(--ok)':'var(--bad)'}">${x.ok?'✓':'✗'}</span><span class="en">${esc(x.w.en)}</span><span class="he">${esc(x.w.he[0])}</span></li>`).join('');
@@ -352,7 +352,22 @@ $('#nPlay').onclick=()=>{renderHome();show(G.list.length&&!$('#play').hidden?'pl
 $('#nWords').onclick=()=>{renderWords();show('words')};
 $('#nPoints').onclick=()=>{renderPoints();show('points')};
 
-loadLocal();renderAll();setSync();
+/* ---------- report to dad's sheet ---------- */
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSedvj84T-EaxdsSiQDA9wZmThD--fo4DgC5sEkUHF32jF_U4A/formResponse';
+const QK=LK+'-outbox';
+function outbox(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}}
+function setOutbox(a){try{localStorage.setItem(QK,JSON.stringify(a.slice(-50)))}catch(e){}}
+async function flush(){const a=outbox();if(!a.length)return;const left=[];
+  for(const row of a){try{await fetch(FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams(row)})}catch(e){left.push(row)}}
+  setOutbox(left)}
+function report(r,ok){const dir=opt.dir==='en'?'אנגלית→עברית':'עברית→אנגלית';
+  const row={'entry.2135854393':`${ok}/${r.length} · ${dir}`,
+    'entry.551386583':`${G.earned} (השבוע: ${weekPts(weekOf(day()))} = ${nis(weekPts(weekOf(day())))})`,
+    'entry.501658506':r.filter(x=>x.ok).map(x=>`${x.w.en} = ${x.w.he[0]}`).join('\n')||'-',
+    'entry.1401758141':r.filter(x=>!x.ok).map(x=>`${x.w.en} = ${x.w.he[0]}`+(x.ans?` (ענתה: ${x.ans})`:' (לא ידעה)')).join('\n')||'-'};
+  setOutbox([...outbox(),row]);flush()}
+
+loadLocal();renderAll();setSync();flush();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
