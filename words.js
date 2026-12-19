@@ -122,4 +122,23 @@ window.HOME_WORDS = [
   {en:"wide",he:["רחב"],list:"Story Words"},
   {en:"wise",he:["חכם", "נבון"],list:"Story Words"},
   {en:"writer",he:["סופר", "כותב"],list:"Story Words"},
+  // Unit 2 - Foxes
+  {en:"mice",he:["עכברים", "עכבר"],list:"Unit 2 - Foxes"},
+  {en:"dirty",he:["מלוכלך", "מלוכלכת"],list:"Unit 2 - Foxes"},
+  {en:"pets",he:["חיות מחמד", "חיית מחמד"],list:"Unit 2 - Foxes"},
+  {en:"zoo",he:["גן חיות", "גני חיות"],list:"Unit 2 - Foxes"},
+  {en:"cars",he:["מכוניות", "מכונית"],list:"Unit 2 - Foxes"},
+  {en:"die",he:["למות", "מתים"],list:"Unit 2 - Foxes"},
+  {en:"nature",he:["טבע"],list:"Unit 2 - Foxes"},
+  // Unit 2 - Cats
+  {en:"people",he:["אנשים"],list:"Unit 2 - Cats"},
+  {en:"know",he:["לדעת", "להכיר", "יודע"],list:"Unit 2 - Cats"},
+  {en:"world",he:["עולם"],list:"Unit 2 - Cats"},
+  {en:"clean",he:["נקי", "נקיים", "לנקות"],list:"Unit 2 - Cats"},
+  {en:"meat",he:["בשר"],list:"Unit 2 - Cats"},
+  {en:"more",he:["יותר"],list:"Unit 2 - Cats"},
+  {en:"well",he:["היטב", "טוב"],list:"Unit 2 - Cats"},
+  {en:"lucky",he:["בר מזל", "מביא מזל", "מזל"],list:"Unit 2 - Cats"},
+  {en:"dream",he:["חלום", "לחלום"],list:"Unit 2 - Cats"},
+  {en:"next day",he:["למחרת", "היום הבא", "יום אחרי"],list:"Unit 2 - Cats"},
 ];
