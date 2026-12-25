@@ -6,83 +6,109 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, encouraging, one thing on screen at a time (short attention span)
    IDEA: a single big flashcard on a desk, flipped to show the answer
    PICTURE: the card itself with a huge word, progress dots above it
    COLOUR and TYPE: sky ground, navy ink, sun-yellow coins, green right, coral wrong; Rubik
    LAYOUT: top bar with coin badge, one centred column, tabs at the foot */
-:root{color-scheme:light dark;--bg:light-dark(#e6f2ff,#0e1a2b);--card:light-dark(#fff,#172840);--ink:light-dark(#13233a,#eef4fb);--mut:light-dark(#566a82,#9fb2c8);--line:light-dark(#d3e2f2,#2a3e58);--sun:#ffc83d;--sunink:#3a2a00;--ok:light-dark(#11895a,#3fd08f);--okbg:light-dark(#e3f7ec,#123a2a);--bad:light-dark(#d9482b,#ff7a5c);--badbg:light-dark(#fdeae4,#40201a);--pri:light-dark(#1f5fd6,#5b9bff);--prink:#fff}
+:root{color-scheme:light dark;--t1:16px;--t2:18px;--t3:24px;--t4:40px;--bg:light-dark(#e6f2ff,#0e1a2b);--card:light-dark(#fff,#172840);--ink:light-dark(#13233a,#eef4fb);--mut:light-dark(#566a82,#9fb2c8);--line:light-dark(#d3e2f2,#2a3e58);--sun:#ffc83d;--sunink:#3a2a00;--ok:light-dark(#11895a,#3fd08f);--okbg:light-dark(#e3f7ec,#123a2a);--bad:light-dark(#d9482b,#ff7a5c);--badbg:light-dark(#fdeae4,#40201a);--pri:light-dark(#1f5fd6,#5b9bff);--prink:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:84px}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:700}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto;padding:16px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:640px;margin:0 auto}
-h1{font-size:24px;margin:0;font-weight:800}
-.coin{display:flex;align-items:center;gap:8px;background:var(--sun);color:var(--sunink);border-radius:99px;padding:6px 14px 6px 8px;font-weight:800;white-space:nowrap}
-.coin i{width:26px;height:26px;border-radius:50%;background:#fff3c4;display:grid;place-items:center;font-style:normal;font-size:14px}
+h1{font-size:var(--t3);margin:0;font-weight:700}
+.coin{display:flex;align-items:center;gap:8px;background:var(--sun);color:var(--sunink);border-radius:99px;padding:6px 14px 6px 8px;font-weight:700;white-space:nowrap}
+.coin i{width:26px;height:26px;border-radius:50%;background:#fff3c4;display:grid;place-items:center;font-style:normal;font-size:var(--t1)}
 .coin.pop{animation:pop .5s ease}
 @keyframes pop{40%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){.coin.pop{animation:none}}
 .card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 2px 0 var(--line),0 12px 30px -18px #0b2a5a55}
 .hero{text-align:center;padding:30px 22px}
-.hero h2{font-size:clamp(30px,8vw,44px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.hero h2{font-size:var(--t3);line-height:1.1;margin:0 0 6px;text-wrap:balance}
 .mut{color:var(--mut)}
-.small{font-size:14px}
-.big{width:100%;min-height:64px;font-size:22px;background:var(--pri);color:var(--prink);border-radius:18px;margin-top:18px}
+.small{font-size:var(--t1)}
+.big{width:100%;min-height:64px;font-size:var(--t3);background:var(--pri);color:var(--prink);border-radius:18px;margin-top:18px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .lbl{font-weight:700;margin:16px 0 8px}
-.chip{background:transparent;border:2px solid var(--line);font-weight:500;min-height:44px}
+.chip{background:transparent;border:2px solid var(--line);font-weight:400;min-height:44px}
 .chip[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--prink);font-weight:700}
 .dots{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
 .dots b{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .dots b.ok{background:var(--ok)}.dots b.no{background:var(--bad)}.dots b.now{outline:3px solid var(--pri);outline-offset:2px}
-.q{font-size:clamp(40px,12vw,68px);font-weight:800;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
+.q{font-size:var(--t4);font-weight:700;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
 .qline{display:flex;align-items:center;justify-content:center;gap:12px}
 .icon{width:52px;height:52px;padding:0;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none}
 .icon svg{width:26px;height:26px}
 .ansrow{display:flex;gap:8px;margin-top:20px}
-.ansrow input{flex:1;min-height:58px;font-size:22px;border:2px solid var(--line);border-radius:16px;padding:0 14px;background:var(--bg)}
+.ansrow input{flex:1;min-height:58px;font-size:var(--t3);border:2px solid var(--line);border-radius:16px;padding:0 14px;background:var(--bg)}
 #mic{width:58px;height:58px;background:var(--pri);color:var(--prink)}
 #mic.on{background:var(--bad);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #d9482b33}}
 @media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
-.go{background:var(--pri);color:var(--prink);min-height:56px;font-size:19px}
+.go{background:var(--pri);color:var(--prink);min-height:56px;font-size:var(--t2)}
 .ghost{background:transparent;border:2px solid var(--line)}
 .fb{margin-top:18px;border-radius:18px;padding:16px;text-align:center}
 .fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
-.fb .t{font-size:22px;font-weight:800}
+.fb .t{font-size:var(--t3);font-weight:700}
 .fb.ok .t{color:var(--ok)}.fb.no .t{color:var(--bad)}
-.pair{font-size:28px;font-weight:800;margin:8px 0 2px}
+.pair{font-size:var(--t3);font-weight:700;margin:8px 0 2px}
 .pair span{direction:ltr;unicode-bidi:isolate}
-textarea{width:100%;min-height:130px;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--bg);font-size:16px}
+textarea{width:100%;min-height:130px;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--bg);font-size:var(--t1)}
 .list{list-style:none;padding:0;margin:8px 0 0}
 .list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .list li .en{direction:ltr;font-weight:700;flex:0 0 auto}
 .list li .he{flex:1;color:var(--mut)}
-.list li input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px;flex:1}
+.list li input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:var(--t1);flex:1}
 .x{min-height:40px;padding:0 12px;background:transparent;color:var(--bad);border:2px solid var(--line)}
-.stars{color:var(--sun);letter-spacing:1px;font-size:14px;white-space:nowrap}
+.stars{color:var(--sun);letter-spacing:1px;font-size:var(--t1);white-space:nowrap}
 .meter{height:22px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
 .meter b{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:14px}
-.days div{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:13px}
+.days div{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:var(--t1)}
 .days div b{width:70%;background:var(--pri);border-radius:6px 6px 0 0;min-height:3px}
 .wk{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .wk .n{flex:1}
 .paid{background:var(--okbg);color:var(--ok);border:0}
-.status{margin-top:10px;font-weight:500}
+.status{margin-top:10px;font-weight:400}
 nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
-nav button{background:transparent;font-weight:500;color:var(--mut)}
-nav button[aria-current=true]{color:var(--pri);font-weight:800}
+nav button{background:transparent;font-weight:400;color:var(--mut)}
+nav button[aria-current=true]{color:var(--pri);font-weight:700}
 [hidden]{display:none!important}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opt{display:flex;gap:8px;align-items:center}
+.opt .pickb{flex:1;min-height:54px;font-size:var(--t2);background:var(--bg);border:2px solid var(--line);text-align:start;font-weight:700}
+.spk{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:var(--bg);color:var(--pri);display:grid;place-items:center;flex:none}
+.spk svg{width:22px;height:22px}
+.pic{font-size:72px;line-height:1.15}
+.sent{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin-top:8px;font-size:var(--t2)}
+.sent b{color:var(--pri)}
+details.grp{border-bottom:1px solid var(--line)}
+details.grp summary{cursor:pointer;font-weight:700;padding:14px 0}
+.wrow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wrow .p{font-size:32px;text-align:center}
+.wrow .s{direction:ltr;text-align:left;font-size:var(--t1);color:var(--mut)}
+.wrow .w{direction:ltr;text-align:left;font-weight:700}
+.wrow .btns{display:flex;gap:6px}
+.q{overflow-wrap:normal;word-break:normal}
+@media(max-width:420px){header h1{font-size:var(--t2);white-space:nowrap}.coin{font-size:var(--t1);white-space:nowrap}}
+.hear{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.hear button{display:inline-flex;align-items:center;gap:8px;background:var(--bg);color:var(--pri);min-height:52px}
+.hear svg{width:22px;height:22px;flex:none}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}
+.help button{background:transparent;color:var(--mut);font-weight:400;font-size:var(--t1);padding:0 6px;border:2px solid var(--line)}
+#check{width:100%;margin-top:10px}
+.quit{display:block;margin:14px auto 0;background:transparent;color:var(--mut);font-weight:400;font-size:var(--t1)}
+details.set{margin-top:14px;border-top:1px solid var(--line)}
+details.set summary{cursor:pointer;padding:14px 0;color:var(--mut)}
 </style></head><body>
 <header><h1>אנגלית בקטנה</h1><div class="coin" id="coin" title="נקודות השבוע"><i>★</i><span id="coinTxt">0 נק'</span></div></header>
 
@@ -92,14 +118,16 @@ nav button[aria-current=true]{color:var(--pri);font-weight:800}
   <div class="card hero">
     <h2>מוכנה לסבב?</h2>
     <div class="mut">כל מילה נכונה = נקודה. 100 נקודות = 20 ₪</div>
+    <button class="big" id="start">מתחילים!</button>
+    <div class="small mut status" id="poolInfo"></div>
+    <details class="set"><summary>שינוי הגדרות</summary>
     <div class="lbl">כמה מילים?</div>
     <div class="row" style="justify-content:center" id="optN"></div>
     <div class="lbl">כיוון</div>
     <div class="row" style="justify-content:center" id="optDir"></div>
     <div class="lbl">אילו מילים?</div>
     <div class="row" style="justify-content:center" id="optPool"></div>
-    <button class="big" id="start">מתחילים!</button>
-    <div class="small mut status" id="poolInfo"></div>
+    </details>
   </div>
   <p class="small mut" id="sync" style="text-align:center"></p>
 </section>
@@ -109,18 +137,26 @@ nav button[aria-current=true]{color:var(--pri);font-weight:800}
   <div class="dots" id="dots"></div>
   <div class="card hero">
     <div class="mut" id="qhint"></div>
-    <div class="qline"><div class="q" id="q"></div>
-      <button class="icon" id="sayQ" aria-label="השמעת המילה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+    <div class="qline"><div class="q" id="q"></div></div>
+    <div class="hear"><button id="sayQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>המילה</button><button id="saySent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>במשפט</button></div>
+    <div class="sent" id="sent" hidden><span id="sentT"></span></div>
+    <div class="pic" id="pic" hidden></div>
+    <div id="choice" hidden>
+      <div class="opts" id="opts"></div>
+      <div class="help"><button id="toType">להקליד במקום</button><button id="skip2">לא יודעת</button></div>
+    </div>
     <div id="actions">
       <div class="ansrow">
         <input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="icon" id="mic" hidden aria-label="לענות בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       </div>
       <div class="small mut" id="micHint" style="margin-top:6px"></div>
-      <div class="two"><button class="go" id="check">בדיקה</button><button class="ghost" id="skip">לא יודעת</button></div>
+      <button class="go" id="check">בדיקה</button>
+      <div class="help"><button id="toPick">4 אפשרויות</button><button id="hint">רמז בתמונה</button><button id="skip">לא יודעת</button></div>
     </div>
     <div id="fb" class="fb" hidden></div>
   </div>
+  <button class="quit" id="quit">יציאה מהסבב</button>
 </section>
 
 <!-- DONE -->
@@ -136,8 +172,13 @@ nav button[aria-current=true]{color:var(--pri);font-weight:800}
 
 <!-- WORDS -->
 <section id="words" hidden>
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="margin:0 0 4px;font-size:var(--t3)">רשימת המילים</h2>
+    <div class="small mut">לוחצים על הרמקול הראשון לשמוע את המילה, ועל השני לשמוע את המשפט.</div>
+    <div id="browse"></div>
+  </div>
   <div class="card">
-    <h2 style="margin:0 0 4px;font-size:26px">הוספת מילים</h2>
+    <h2 style="margin:0 0 4px;font-size:var(--t3)">הוספת מילים</h2>
     <div class="small mut">שורה לכל מילה, אנגלית ועברית: <b dir="ltr">dog - כלב</b>. כמה פירושים מפרידים בפסיק: <b>קל, לא כבד</b>. יש דף מילים מבית הספר? מצלמים ושולחים לאבא, והמילים יופיעו כאן.</div>
     <textarea id="txt" placeholder="happy - שמח&#10;kitchen - מטבח&#10;window - חלון" style="margin-top:12px"></textarea>
     <div class="row" style="margin-top:10px">
@@ -152,7 +193,7 @@ nav button[aria-current=true]{color:var(--pri);font-weight:800}
     </div>
   </div>
   <div class="card" style="margin-top:16px">
-    <h2 style="margin:0 0 4px;font-size:22px">המילים שלי <span class="mut small" id="myCount"></span></h2>
+    <h2 style="margin:0 0 4px;font-size:var(--t3)">המילים שלי <span class="mut small" id="myCount"></span></h2>
     <div class="small mut">כוכבים = כמה המילה כבר יושבת (5 = שולטת). <span id="builtCount"></span></div>
     <ul class="list" id="myL"></ul>
   </div>
@@ -163,20 +204,20 @@ nav button[aria-current=true]{color:var(--pri);font-weight:800}
   <div class="card hero">
     <div class="mut">השבוע (ראשון עד שבת)</div>
     <h2 id="wkPts"></h2>
-    <div style="font-size:28px;font-weight:800;color:var(--ok)" id="wkNis"></div>
+    <div style="font-size:var(--t3);font-weight:800;color:var(--ok)" id="wkNis"></div>
     <div class="meter"><b id="wkBar"></b></div>
     <div class="small mut" id="wkTo"></div>
     <div class="days" id="days"></div>
   </div>
   <div class="card" style="margin-top:16px">
-    <h2 style="margin:0 0 4px;font-size:22px">שבועות קודמים</h2>
+    <h2 style="margin:0 0 4px;font-size:var(--t3)">שבועות קודמים</h2>
     <div class="small mut">נקודה = 20 אגורות. כל מילה נותנת נקודה פעם אחת ביום, אז תרגול חוזר עוזר לזכור אבל לא מכפיל כסף.</div>
     <div id="weeks"></div>
   </div>
   <div class="card" style="margin-top:16px">
-    <h2 style="margin:0 0 4px;font-size:22px">גיבוי</h2>
+    <h2 style="margin:0 0 4px;font-size:var(--t3)">גיבוי</h2>
     <div class="small mut">הכל נשמר בטלפון הזה בלבד. לפני החלפת טלפון או ניקוי נתוני Chrome: מעתיקים את קוד הגיבוי ושומרים אותו. בטלפון החדש מדביקים ולוחצים "שחזור".</div>
-    <textarea id="bk" dir="ltr" style="min-height:80px;margin-top:10px;font-size:13px"></textarea>
+    <textarea id="bk" dir="ltr" style="min-height:80px;margin-top:10px;font-size:var(--t1)"></textarea>
     <div class="row" style="margin-top:8px"><button class="go" id="bkMake">יצירת קוד גיבוי</button><button class="ghost" id="bkLoad">שחזור</button></div>
     <div class="small status" id="bkStatus"></div>
   </div>
@@ -186,6 +227,7 @@ nav button[aria-current=true]{color:var(--pri);font-weight:800}
 <nav><button id="nPlay" aria-current="true">תרגול</button><button id="nWords">מילים</button><button id="nPoints">נקודות וכסף</button></nav>
 
 <script src="words.js"></script>
+<script src="examples.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -214,7 +256,7 @@ const nis=p=>(p*RATE).toFixed(2)+' ₪';
 function earn(id){const k=day();const ids=(S.days[k]||{}).ids||[];if(ids.includes(id))return false;put('days',k,{ids:[...ids,id]});return true}
 
 const allWords=()=>{const m=new Map();for(const w of[...BUILT,...HOME,...Object.values(S.words)])m.set(slug(w.en),w);return[...m.values()]};
-let opt={n:8,dir:'en',pool:HOME.length?'school':'all'};
+let opt={n:5,dir:'en',pool:HOME.length?'school':'all'};
 try{Object.assign(opt,JSON.parse(localStorage.getItem(LK+'-opt')||'{}'))}catch(e){}
 function pool(){let w=allWords();if(opt.pool==='school')w=w.filter(x=>x.src==='h');if(opt.pool==='mine')w=w.filter(x=>x.src==='m');if(opt.pool==='grade')w=w.filter(x=>x.src==='b');if(opt.pool==='miss')w=w.filter(x=>{const p=S.prog[x.id];return p&&p.wrong>0&&p.box<3});return w}
 function pick(list,n){const now=Date.now();const sc=w=>{const p=S.prog[w.id];if(!p)return 2+Math.random();if(p.box===0)return Math.random()*.5;if(p.last+IV[p.box]*864e5<=now)return 1+Math.random();return 3+p.box+Math.random()};return[...list].sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
@@ -223,23 +265,53 @@ function pick(list,n){const now=Date.now();const sc=w=>{const p=S.prog[w.id];if(
 function chips(el,key,items){el.innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${opt[key]==v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;opt[key]=key==='n'?+b.dataset.v:b.dataset.v;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome()}}
 function renderHome(){chips($('#optN'),'n',[[5,'5'],[8,'8'],[10,'10']]);chips($('#optDir'),'dir',[['en','אנגלית ← עברית'],['he','עברית ← אנגלית']]);
   chips($('#optPool'),'pool',[['school','👑 המילים של המלכה'],['all','הכל'],['mine','מילים שהוספתי'],['grade','מאגר כיתה ו'],['miss','טעויות']]);
-  const n=pool().length;$('#poolInfo').textContent=n?`${n} מילים במאגר הזה`:(opt.pool==='miss'?'אין טעויות לתרגל. כל הכבוד!':'אין עדיין מילים כאן. מוסיפים בלשונית "מילים".');$('#start').disabled=!n;$('#start').style.opacity=n?1:.5}
+  const n=pool().length;$('#poolInfo').textContent=n?`${Math.min(opt.n,n)} מילים קצרות וסיימנו`:(opt.pool==='miss'?'אין טעויות לתרגל. כל הכבוד!':'אין עדיין מילים כאן. מוסיפים בלשונית "מילים".');$('#start').disabled=!n;$('#start').style.opacity=n?1:.5}
 function renderCoin(){const p=weekPts(weekOf(day()));$('#coinTxt').textContent=`${p} נק' · ${nis(p)}`}
 function setSync(){$('#sync').textContent='ההתקדמות נשמרת בטלפון הזה.'+(HOME.length?` יש ${HOME.length} מילים מדפי בית הספר.`:'')}
 
 /* ---------- play ---------- */
 let G={list:[],i:0,res:[],earned:0,busy:false,done:false};
-function show(id){for(const s of['home','play','done','words','points'])$('#'+s).hidden=s!==id;const tab={home:'nPlay',play:'nPlay',done:'nPlay',words:'nWords',points:'nPoints'}[id];for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.id===tab);window.scrollTo(0,0)}
+function show(id){for(const s of['home','play','done','words','points'])$('#'+s).hidden=s!==id;const tab={home:'nPlay',play:'nPlay',done:'nPlay',words:'nWords',points:'nPoints'}[id];for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.id===tab);document.querySelector('nav').hidden=id==='play';window.scrollTo(0,0)}
 function start(list){if(!list.length)return;G={list,i:0,res:[],earned:0,busy:false,done:false};show('play');card()}
 function dots(){$('#dots').innerHTML=G.list.map((_,i)=>`<b class="${G.res[i]?(G.res[i].ok?'ok':'no'):''} ${i===G.i?'now':''}"></b>`).join('')}
 const heAlts=w=>w.he.flatMap(h=>h.split(/[\/,;]/)).map(s=>s.trim()).filter(Boolean);
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const EX=Object.fromEntries(Object.entries(window.EXAMPLES||{}).map(([k,v])=>[slug(k),v]));
+/* words she adds herself get a simple ready-made sentence */
+const ex=w=>EX[slug(w.en)]||['',`Today I learned the word "${w.en}".`];
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* the example: in Hebrew-to-English the word stays blank until it is answered */
+function showEx(w,open){const[p,s]=ex(w),hide=opt.dir==='he'&&!open;
+  $('#pic').hidden=!(open&&p);$('#pic').textContent=p;
+  $('#sent').hidden=!s;$('#saySent').hidden=hide;
+  $('#sentT').innerHTML=s?esc(s).replace(new RegExp('\\b'+reEsc(esc(w.en))+'\\b','i'),m=>hide?'_____':`<b>${m}</b>`):''}
+/* three wrong answers that share no meaning with the right one */
+const NEAR=[['inside','into'],['home','at home'],['like','love'],['quickly','fast'],['clever','wise'],['usually','often'],['usually','always'],['journey','travel'],['journey','adventure'],['large','wide'],['saw','find']];
+function options(w){const keys=x=>heAlts(x).flatMap(h=>variants(norm(h,'he'),'he')),mine=new Set(keys(w)),out=[w],used=new Set(mine);
+  const near=x=>NEAR.some(p=>p.includes(w.en)&&p.includes(x.en));
+  const same=pool().filter(x=>x.id!==w.id),rest=allWords().filter(x=>x.id!==w.id);
+  for(const x of[...shuf(same),...shuf(rest)]){if(out.length===4)break;if(out.some(o=>slug(o.en)===slug(x.en))||near(x))continue;const k=keys(x);if(k.some(a=>used.has(a)))continue;k.forEach(a=>used.add(a));out.push(x)}
+  return shuf(out)}
+function shuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function drawOptions(w){const en=opt.dir==='en';G.opts=options(w);
+  $('#opts').innerHTML=G.opts.map((o,i)=>`<div class="opt"><button class="pickb" data-i="${i}" dir="${en?'rtl':'ltr'}">${esc(en?heAlts(o)[0]:o.en)}</button><button class="spk" data-s="${i}" aria-label="השמעת התשובה">${SPK}</button></div>`).join('');
+  }
+$('#opts').onclick=e=>{const b=e.target.closest('button');if(!b||G.done)return;const en=opt.dir==='en',o=G.opts[+(b.dataset.s??b.dataset.i)],t=en?heAlts(o)[0]:o.en;
+  if(b.dataset.s!==undefined){say([{text:t,language:en?'he':'en'}]);return}
+  const w=G.list[G.i];grade(w,o===w,t,'',false)};
+$('#hint').onclick=()=>{$('#pic').hidden=false;$('#hint').hidden=true};
+$('#toPick').onclick=()=>{if(G.done)return;stopRec();G.help=true;drawOptions(G.list[G.i]);$('#actions').hidden=true;$('#choice').hidden=false};
+$('#toType').onclick=()=>{G.help=false;$('#choice').hidden=true;$('#actions').hidden=false};
+$('#quit').onclick=()=>{stopRec();try{speechSynthesis.cancel()}catch(e){}renderHome();show('home')};
+$('#skip2').onclick=()=>{if(!G.done)grade(G.list[G.i],false,'','',true)};
+$('#saySent').onclick=()=>{const w=G.list[G.i];if(w)say([{text:ex(w)[1],language:'en'}])};
 function card(){const w=G.list[G.i],en=opt.dir==='en';G.done=false;
-  $('#q').textContent=en?w.en:w.he[0];$('#q').dir=en?'ltr':'rtl';
-  $('#qhint').textContent=en?'מה זה בעברית?':'איך אומרים באנגלית?';
-  const a=$('#ans');a.value='';a.dir=en?'rtl':'ltr';a.placeholder=en?'הפירוש בעברית':'English word';
+  $('#q').textContent=en?w.en:w.he[0];$('#q').dir=en?'ltr':'rtl';{const L=Math.max(...$('#q').textContent.split(' ').map(x=>x.length));$('#q').style.fontSize=L>8?'32px':''}
+  $('#qhint').textContent=`מילה ${G.i+1} מתוך ${G.list.length} · `+(en?'מה זה בעברית?':'איך אומרים באנגלית?');
+  const a=$('#ans');a.value='';a.dir=en?'rtl':'ltr';a.placeholder=en?'כותבים כאן בעברית':'English word';
   alts=[];stopRec();
-  $('#micHint').textContent=SR?'לוחצים על המיקרופון ואומרים, או מקלידים.':'';
-  $('#fb').hidden=true;$('#actions').hidden=false;dots();
+  $('#micHint').textContent=SR?'אפשר גם ללחוץ על המיקרופון ולומר.':'';
+  $('#fb').hidden=true;G.help=false;$('#actions').hidden=false;$('#choice').hidden=true;$('#hint').hidden=!ex(w)[0];showEx(w,false);dots();if(en)say([{text:w.en,language:'en'}]);
   if(matchMedia('(pointer:fine)').matches)a.focus({preventScroll:true})}
 function norm(s,lang){s=String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
   if(lang==='he')s=s.replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]));else s=s.replace(/^(to|a|an|the) /,'');return s}
@@ -251,20 +323,23 @@ function check(skip,self){if(G.busy||G.done)return;const w=G.list[G.i],en=opt.di
   G.busy=true;stopRec();let ok=false;const targets=en?heAlts(w):[w.en];
   if(!skip){const tries=[ans,...alts.filter(a=>a&&a!==ans)];ok=tries.some(a=>localMatch(a,targets,en?'he':'en'))}
   grade(w,ok,ans,'',skip);G.busy=false}
+const GOOD=['נכון!','נכון מאוד!','טוב מאוד!','כל הכבוד!','מצוין!','יפה מאוד!'],BAD=['לא נכון, אבל ניסיון טוב','עוד לא, ממשיכים לנסות','לא נכון הפעם, זה בסדר'];
+let lastSaid='';const phrase=a=>{const l=a.filter(x=>x!==lastSaid);return lastSaid=l[Math.floor(Math.random()*l.length)]};
 function grade(w,ok,ans,note,skip,self){G.done=true;const p={...(S.prog[w.id]||{box:0,right:0,wrong:0})};p.last=Date.now();
   if(ok){p.box=Math.min(p.box+1,5);p.right++}else{p.box=0;p.wrong++}put('prog',w.id,p);
   const got=ok&&!self&&earn(w.id);if(got){G.earned++;renderCoin();const c=$('#coin');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
-  G.res[G.i]={w,ok,ans:skip?'':ans};dots();
+  G.res[G.i]={w,ok,help:!!G.help,ans:skip?'':ans};dots();
   const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
-  const head=self?'סומן כנכון (בלי נקודה, כדי שיהיה הוגן)':ok?(got?'נכון! +1 נקודה':'נכון! (על המילה הזו כבר קיבלת נקודה היום)'):(skip?'זה בסדר, הנה התשובה:':'כמעט! הנה התשובה:');
-  fb.innerHTML=`<div class="t">${esc(head)}</div>${!ok&&ans?`<div class="small mut">${alts.length?'שמעתי':'כתבת'}: ${esc(ans)}</div>`:''}
+  const talk=ok?phrase(GOOD):skip?'זה בסדר, הנה התשובה':phrase(BAD);
+  const head=ok?talk+(got?' +1 נקודה':' (כבר קיבלת עליה נקודה היום)'):talk;
+  fb.innerHTML=`<div class="t">${esc(head)}</div>${!ok&&ans?`<div class="small mut">${G.help?'בחרת':alts.length?'שמעתי':'כתבת'}: ${esc(ans)}</div>`:''}
    <div class="pair"><span>${esc(w.en)}</span> = ${esc(heAlts(w).join(' / '))}</div>
    <button class="big" id="next">${G.i+1<G.list.length?'הבאה':'לסיכום'}</button>
-   ${!ok&&!skip?'<button class="ghost" id="mine" style="margin-top:10px;width:100%">התכוונתי לזה בדיוק</button>':''}`;
-  fb.hidden=false;$('#actions').hidden=true;$('#next').onclick=next;$('#next').focus({preventScroll:true});
+   ${!ok&&!skip&&!G.help?'<button class="ghost" id="mine" style="margin-top:10px;width:100%">התכוונתי לזה בדיוק</button>':''}`;
+  fb.hidden=false;$('#actions').hidden=true;$('#choice').hidden=true;showEx(w,true);$('#next').onclick=next;$('#next').focus({preventScroll:true});
   const m=$('#mine');if(m)m.onclick=()=>{G.res[G.i]=null;const p2={...S.prog[w.id]};p2.box=Math.min((p2.box||0)+1,5);p2.wrong=Math.max(0,(p2.wrong||1)-1);p2.right=(p2.right||0)+1;put('prog',w.id,p2);G.res[G.i]={w,ok:true};dots();m.remove();fb.className='fb ok';fb.querySelector('.t').textContent='סומן כנכון (בלי נקודה, כדי שיהיה הוגן)'};
   if(ok)ding();
-  say(ok?[{text:'Correct!',language:'en'}]:[{text:w.en,language:'en'},{text:heAlts(w)[0],language:'he'}])}
+  say(ok?[{text:talk,language:'he'}]:[{text:talk,language:'he'},{text:w.en,language:'en'},{text:heAlts(w)[0],language:'he'}])}
 function next(){G.i++;if(G.i<G.list.length)card();else finish()}
 function finish(){const r=G.res.filter(Boolean),ok=r.filter(x=>x.ok).length;report(r,ok);
   $('#doneT').textContent=ok===r.length?'מושלם! כל המילים נכונות':ok>=r.length/2?`יפה מאוד! ${ok} מתוך ${r.length}`:`${ok} מתוך ${r.length}. עוד סבב וזה יושב`;
@@ -274,7 +349,7 @@ function finish(){const r=G.res.filter(Boolean),ok=r.filter(x=>x.ok).length;repo
 
 /* ---------- sound ---------- */
 let ac;function ding(){try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)}catch(e){}}
-function fallbackSay(lines){try{speechSynthesis.cancel();lines.forEach(l=>{const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='he'?'he-IL':'en-US';u.rate=.9;speechSynthesis.speak(u)})}catch(e){}}
+function fallbackSay(lines){try{speechSynthesis.cancel();lines.forEach(l=>{const u=new SpeechSynthesisUtterance(l.text);u.lang=l.language==='he'?'he-IL':'en-US';u.rate=l.language==='he'?1:.8;speechSynthesis.speak(u)})}catch(e){}}
 const say=fallbackSay;
 
 /* ---------- speech recognition (Chrome) ---------- */
@@ -322,7 +397,14 @@ $('#bkLoad').onclick=()=>{const b=$('#bkLoad');try{const j=JSON.parse(decodeURIC
 $('#savePrev').onclick=()=>{let n=0;for(const x of prev){const id='w-'+slug(x.en);if(id==='w-'||!x.he.length)continue;put('words',id,{id,en:x.en,he:x.he,src:'m',added:Date.now()});n++}
   const skipped=prev.length-n;prev=[];$('#preview').hidden=true;$('#txt').value='';status(`נשמרו ${n} מילים.`+(skipped?` ${skipped} דולגו כי חסר בהן תרגום.`:''));renderWords();renderHome()};
 function stars(id){const b=(S.prog[id]||{}).box||0;return '★'.repeat(b)+'☆'.repeat(5-b)}
-function renderWords(){const mine=Object.values(S.words).sort((a,b)=>(b.added||0)-(a.added||0));$('#myCount').textContent=`(${mine.length})`;
+function renderBrowse(){const g=new Map();for(const w of HOME){const k=w.list||'בית הספר';if(!g.has(k))g.set(k,[]);g.get(k).push(w)}
+  const mine=Object.values(S.words);if(mine.length)g.set('מילים שהוספתי',mine);
+  const h=new Set(HOME.map(w=>slug(w.en)));g.set('מאגר כיתה ו',BUILT.filter(w=>!h.has(slug(w.en))));
+  const open=new Set([...document.querySelectorAll('#browse details[open]')].map(d=>d.dataset.k));
+  $('#browse').innerHTML=[...g].map(([k,ws])=>`<details class="grp" data-k="${esc(k)}" ${open.has(k)?'open':''}><summary><bdi>${esc(k)}</bdi> (${ws.length})</summary>${ws.map(w=>{const[p,s]=ex(w);
+    return `<div class="wrow"><span class="p">${esc(p)}</span><div><div class="w">${esc(w.en)}</div><div>${esc(heAlts(w).join(' / '))}</div>${s?`<div class="s">${esc(s)}</div>`:''}</div><div class="btns"><button class="spk" data-say="${esc(w.en)}" aria-label="השמעת המילה">${SPK}</button>${s?`<button class="spk" data-say="${esc(s)}" aria-label="השמעת המשפט">${SPK}</button>`:''}</div></div>`}).join('')}</details>`).join('')}
+$('#browse').onclick=e=>{const b=e.target.closest('[data-say]');if(b)say([{text:b.dataset.say,language:'en'}])};
+function renderWords(){renderBrowse();const mine=Object.values(S.words).sort((a,b)=>(b.added||0)-(a.added||0));$('#myCount').textContent=`(${mine.length})`;
   $('#builtCount').textContent=`ועוד ${HOME.length} מילים מדפי בית הספר ו-${BUILT.length} מילים במאגר כיתה ו.`;
   $('#myL').innerHTML=mine.length?mine.map(w=>`<li><span class="en">${esc(w.en)}</span><span class="he">${esc(w.he.join(' / '))}</span><span class="stars">${stars(w.id)}</span><button class="x" data-rm="${esc(w.id)}" aria-label="מחיקה">✕</button></li>`).join(''):'<li class="mut">עוד אין. מוסיפים למעלה.</li>'}
 $('#myL').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(b.dataset.armed){del('words',b.dataset.rm);renderWords();renderHome()}else{b.dataset.armed=1;b.textContent='למחוק?'}};
@@ -360,7 +442,7 @@ function setOutbox(a){try{localStorage.setItem(QK,JSON.stringify(a.slice(-50)))}
 async function flush(){const a=outbox();if(!a.length)return;const left=[];
   for(const row of a){try{await fetch(FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams(row)})}catch(e){left.push(row)}}
   setOutbox(left)}
-function report(r,ok){const dir=opt.dir==='en'?'אנגלית→עברית':'עברית→אנגלית';
+function report(r,ok){const dir=(opt.dir==='en'?'אנגלית→עברית':'עברית→אנגלית')+(r.some(x=>x.help)?` · ${r.filter(x=>x.help).length} עם 4 אפשרויות`:'');
   const row={'entry.2135854393':`${ok}/${r.length} · ${dir}`,
     'entry.551386583':`${G.earned} (השבוע: ${weekPts(weekOf(day()))} = ${nis(weekPts(weekOf(day())))})`,
     'entry.501658506':r.filter(x=>x.ok).map(x=>`${x.w.en} = ${x.w.he[0]}`).join('\n')||'-',
