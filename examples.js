@@ -1,5 +1,8 @@
 // רמז בתמונה ומשפט פשוט לכל מילה: "word": ["תמונה", "Sentence."]
 window.EXAMPLES = {
+  "same": ["🍎🟰🍎", "My hat is red and your hat is red. It is the same."],
+  "create": ["🎨✨", "I can create a new game."],
+  "parts": ["🧩🧩", "The book has two parts."],
   "about": ["📖➡️🐶", "This book is about a dog."],
   "all": ["👧👧👧", "All the girls are here."],
   "also": ["🍕➕🍦", "I like pizza. I also like ice cream."],

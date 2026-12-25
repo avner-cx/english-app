@@ -335,7 +335,7 @@ function showEx(w,open){const[p,s]=ex(w),hide=opt.dir==='he'&&!open;
   $('#sent').hidden=!s;$('#saySent').hidden=hide;
   $('#sentT').innerHTML=s?esc(s).replace(new RegExp('\\b'+reEsc(esc(w.en))+'\\b','i'),m=>hide?'_____':`<b>${m}</b>`):''}
 /* three wrong answers that share no meaning with the right one */
-const NEAR=[['inside','into'],['home','at home'],['like','love'],['quickly','fast'],['clever','wise'],['usually','often'],['usually','always'],['journey','travel'],['journey','adventure'],['large','wide'],['saw','find']];
+const NEAR=[['part','parts'],['inside','into'],['home','at home'],['like','love'],['quickly','fast'],['clever','wise'],['usually','often'],['usually','always'],['journey','travel'],['journey','adventure'],['large','wide'],['saw','find']];
 function options(w){const keys=x=>heAlts(x).flatMap(h=>variants(norm(h,'he'),'he')),mine=new Set(keys(w)),out=[w],used=new Set(mine);
   const near=x=>NEAR.some(p=>p.includes(w.en)&&p.includes(x.en));
   const same=pool().filter(x=>x.id!==w.id),rest=allWords().filter(x=>x.id!==w.id);
@@ -368,7 +368,8 @@ function localMatch(ans,targets,lang){const a=norm(ans,lang);if(!a)return false;
   return targets.some(t=>{const n=norm(t,lang);if(!n)return false;return variants(n,lang).some(x=>va.includes(x)||(x.length>2&&!x.includes(' ')&&words.includes(x))||(x.includes(' ')&&a.includes(x)))})}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 function check(skip,self){if(G.busy||G.done)return;const w=G.list[G.i],en=opt.dir==='en',ans=$('#ans').value.trim();if(!ans&&!skip)return;
-  G.busy=true;stopRec();let ok=false;const targets=en?heAlts(w):[w.en];
+  G.busy=true;stopRec();let ok=false;/* two English words can share the Hebrew shown (wise, clever): accept either */
+  const targets=en?heAlts(w):[w.en,...allWords().filter(x=>heAlts(x).includes(w.he[0])).map(x=>x.en)];
   if(!skip){const tries=[ans,...alts.filter(a=>a&&a!==ans)];ok=tries.some(a=>localMatch(a,targets,en?'he':'en'))}
   grade(w,ok,ans,'',skip);G.busy=false}
 const GOOD=['נכון!','נכון מאוד!','טוב מאוד!','כל הכבוד!','מצוין!','יפה מאוד!'],BAD=['לא נכון, אבל ניסיון טוב','עוד לא, ממשיכים לנסות','לא נכון הפעם, זה בסדר'];

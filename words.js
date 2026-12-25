@@ -141,9 +141,13 @@ window.HOME_WORDS = [
   {en:"lucky",he:["בר מזל", "מביא מזל", "מזל"],list:"Unit 2 - Cats"},
   {en:"dream",he:["חלום", "לחלום"],list:"Unit 2 - Cats"},
   {en:"next day",he:["למחרת", "היום הבא", "יום אחרי"],list:"Unit 2 - Cats"},
+  {en:"same",he:["אותו דבר", "אותו", "אותה", "זהה"],list:"מבחן 28.12"},
+  {en:"create",he:["ליצור", "יוצר"],list:"מבחן 28.12"},
+  {en:"parts",he:["חלקים"],list:"מבחן 28.12"},
 ];
 
 // רשימות לתרגול נפרד. כל מילה כאן צריכה להופיע גם ב-HOME_WORDS למעלה.
 window.WORD_SETS = [
+  {name:"מבחן 28.12", words:["wise","cover","problem","nobody","dangerous","title","same","opinion","clever","parts","diary","real","wide","create","safe","interesting","detective","remember","find out","about"]},
   {name:"יום שישי 25/12", words:["plot","quickly","recommend","review","safe","said","saw","scary","stay","stop","thought","title","touch","village","villain","wide","wise","writer"]},
 ];
