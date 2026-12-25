@@ -107,6 +107,14 @@ details.grp summary{cursor:pointer;font-weight:700;padding:14px 0}
 .help button{background:transparent;color:var(--mut);font-weight:400;font-size:var(--t1);padding:0 6px;border:2px solid var(--line)}
 #check{width:100%;margin-top:10px}
 .quit{display:block;margin:14px auto 0;background:transparent;color:var(--mut);font-weight:400;font-size:var(--t1)}
+.tile{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;margin-top:12px;background:var(--bg);border:2px solid var(--line);border-radius:18px;font-size:var(--t3)}
+.tile svg{width:26px;height:26px;flex:none;color:var(--pri)}
+.tile.en{direction:ltr;border-color:var(--pri)}
+.tile.on{background:var(--okbg)}
+.hears{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.hears b{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:var(--t1)}
+.hears b.ok{background:var(--ok);border-color:var(--ok);color:var(--card)}
+#lnext:disabled{opacity:.4;cursor:default}
 details.set{margin-top:14px;border-top:1px solid var(--line)}
 details.set summary{cursor:pointer;padding:14px 0;color:var(--mut)}
 </style></head><body>
@@ -133,11 +141,27 @@ details.set summary{cursor:pointer;padding:14px 0;color:var(--mut)}
   <p class="small mut" id="sync" style="text-align:center"></p>
 </section>
 
+<!-- LEARN: stage 1, before the practice round -->
+<section id="learn" hidden>
+  <div class="dots" id="ldots"></div>
+  <div class="card hero">
+    <div class="mut" id="lhint"></div>
+    <div class="pic" id="lpic"></div>
+    <button class="tile en" id="lEn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="lEnT"></span></button>
+    <button class="tile" id="lHe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="lHeT"></span></button>
+    <div class="hears" id="hears"></div>
+    <div class="small mut" id="lmsg" style="margin-top:8px" aria-live="polite"></div>
+    <button class="big" id="lnext" disabled></button>
+  </div>
+  <button class="quit" id="lquit">יציאה</button>
+</section>
+
 <!-- PLAY -->
 <section id="play" hidden>
   <div class="dots" id="dots"></div>
   <div class="card hero">
     <div class="mut" id="qhint"></div>
+    <div id="qask"></div>
     <div class="qline"><div class="q" id="q"></div></div>
     <div class="hear"><button id="sayQ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>המילה</button><button id="saySent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>במשפט</button></div>
     <div class="sent" id="sent" hidden><span id="sentT"></span></div>
@@ -276,7 +300,27 @@ function setSync(){$('#sync').textContent='ההתקדמות נשמרת בטלפ�
 
 /* ---------- play ---------- */
 let G={list:[],i:0,res:[],earned:0,busy:false,done:false};
-function show(id){for(const s of['home','play','done','words','points'])$('#'+s).hidden=s!==id;const tab={home:'nPlay',play:'nPlay',done:'nPlay',words:'nWords',points:'nPoints'}[id];for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.id===tab);document.querySelector('nav').hidden=id==='play';window.scrollTo(0,0)}
+function show(id){for(const s of['home','learn','play','done','words','points'])$('#'+s).hidden=s!==id;const tab={home:'nPlay',learn:'nPlay',play:'nPlay',done:'nPlay',words:'nWords',points:'nPoints'}[id];for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.id===tab);document.querySelector('nav').hidden=id==='play'||id==='learn';window.scrollTo(0,0)}
+/* ---------- learn (stage 1): picture, English, Hebrew; three listens open the next word ---------- */
+const HEARS=3;let L={list:[],i:0,n:0,tok:0},keepU;
+function learn(list){if(!list.length)return;L={list,i:0,n:0,tok:L.tok+1};show('learn');lcard()}
+function lcard(){const w=L.list[L.i];L.n=0;L.tok++;try{speechSynthesis.cancel()}catch(e){}
+  $('#ldots').innerHTML=L.list.map((_,i)=>`<b class="${i<L.i?'ok':''} ${i===L.i?'now':''}"></b>`).join('');
+  $('#lhint').textContent=`שלב 1: לומדים · מילה ${L.i+1} מתוך ${L.list.length}`;
+  $('#lpic').textContent=ex(w)[0];$('#lpic').hidden=!ex(w)[0];$('#lEnT').textContent=w.en;$('#lHeT').textContent=heAlts(w).join(' / ');
+  $('#lEn').classList.remove('on');$('#lHe').classList.remove('on');lcount()}
+function lcount(){const left=HEARS-L.n,last=L.i+1===L.list.length;
+  $('#hears').innerHTML=Array.from({length:HEARS},(_,i)=>`<b class="${i<L.n?'ok':''}">${i<L.n?'✓':i+1}</b>`).join('');
+  $('#lmsg').textContent=L.n===0?'לוחצים על המילה באנגלית ומקשיבים 3 פעמים':left>1?`מעולה, עוד ${left} פעמים`:left===1?'מעולה, עוד פעם אחת':'כל הכבוד! אפשר להמשיך';
+  $('#lnext').disabled=left>0;$('#lnext').textContent=last?'עכשיו מתרגלים!':'המילה הבאה'}
+/* cb runs once when the voice finishes; the timer covers phones where the end event never comes */
+function hear(btn,text,lang,cb){const t=++L.tok;for(const b of['#lEn','#lHe'])$(b).classList.remove('on');btn.classList.add('on');let over=false;
+  const end=()=>{if(over||t!==L.tok)return;over=true;clearTimeout(tm);btn.classList.remove('on');cb&&cb()};const tm=setTimeout(end,3500);
+  try{speechSynthesis.cancel();const u=keepU=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=lang==='he-IL'?1:.8;u.onend=end;speechSynthesis.speak(u)}catch(e){}}
+$('#lEn').onclick=e=>{if($('#lEn').classList.contains('on'))return;hear($('#lEn'),L.list[L.i].en,'en-US',()=>{if(L.n<HEARS){L.n++;lcount()}})};
+$('#lHe').onclick=()=>{if(!$('#lHe').classList.contains('on'))hear($('#lHe'),heAlts(L.list[L.i])[0],'he-IL')};
+$('#lnext').onclick=()=>{if(L.n<HEARS)return;L.i++;if(L.i<L.list.length)lcard();else{L.tok++;start(shuf(L.list))}};
+$('#lquit').onclick=()=>{L.tok++;try{speechSynthesis.cancel()}catch(e){}renderHome();show('home')};
 function start(list){if(!list.length)return;G={list,i:0,res:[],earned:0,busy:false,done:false};show('play');card()}
 function dots(){$('#dots').innerHTML=G.list.map((_,i)=>`<b class="${G.res[i]?(G.res[i].ok?'ok':'no'):''} ${i===G.i?'now':''}"></b>`).join('')}
 const heAlts=w=>w.he.flatMap(h=>h.split(/[\/,;]/)).map(s=>s.trim()).filter(Boolean);
@@ -311,7 +355,7 @@ $('#skip2').onclick=()=>{if(!G.done)grade(G.list[G.i],false,'','',true)};
 $('#saySent').onclick=()=>{const w=G.list[G.i];if(w)say([{text:ex(w)[1],language:'en'}])};
 function card(){const w=G.list[G.i],en=opt.dir==='en';G.done=false;
   $('#q').textContent=en?w.en:w.he[0];$('#q').dir=en?'ltr':'rtl';{const L=Math.max(...$('#q').textContent.split(' ').map(x=>x.length));$('#q').style.fontSize=L>8?'32px':''}
-  $('#qhint').textContent=`מילה ${G.i+1} מתוך ${G.list.length} · `+(en?'מה זה בעברית?':'איך אומרים באנגלית?');
+  $('#qhint').textContent=`שלב 2: מתרגלים · מילה ${G.i+1} מתוך ${G.list.length}`;$('#qask').textContent=(en?'מה זה בעברית?':'איך אומרים באנגלית?');
   const a=$('#ans');a.value='';a.dir=en?'rtl':'ltr';a.placeholder=en?'כותבים כאן בעברית':'English word';
   alts=[];stopRec();
   $('#micHint').textContent=SR?'אפשר גם ללחוץ על המיקרופון ולומר.':'';
@@ -426,13 +470,13 @@ $('#weeks').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const
 function renderAll(){renderHome();renderCoin();renderWords();renderPoints()}
 
 /* ---------- events ---------- */
-$('#sets').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;opt.pool=b.dataset.set;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome();start(pick(pool(),opt.n))};
-$('#start').onclick=()=>start(pick(pool(),opt.n));
+$('#sets').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;opt.pool=b.dataset.set;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome();learn(pick(pool(),opt.n))};
+$('#start').onclick=()=>learn(pick(pool(),opt.n));
 $('#check').onclick=()=>check();
 $('#skip').onclick=()=>check(true);
 $('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
 $('#sayQ').onclick=()=>{const w=G.list[G.i];if(!w)return;$('#pic').hidden=!ex(w)[0];say(opt.dir==='en'?[{text:w.en,language:'en'}]:[{text:w.he[0],language:'he'}])};
-$('#again').onclick=()=>start(pick(pool(),opt.n));
+$('#again').onclick=()=>learn(pick(pool(),opt.n));
 $('#redoMiss').onclick=()=>start(G.res.filter(x=>x&&!x.ok).map(x=>x.w));
 $('#toHome').onclick=()=>{renderHome();show('home')};
 $('#nPlay').onclick=()=>{renderHome();show(G.list.length&&!$('#play').hidden?'play':'home')};
