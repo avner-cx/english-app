@@ -88,13 +88,13 @@ nav button[aria-current=true]{color:var(--pri);font-weight:700}
 .opt .pickb{flex:1;min-height:54px;font-size:var(--t2);background:var(--bg);border:2px solid var(--line);text-align:start;font-weight:700}
 .spk{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:var(--bg);color:var(--pri);display:grid;place-items:center;flex:none}
 .spk svg{width:22px;height:22px}
-.pic{font-size:72px;line-height:1.15}
+.pic{font-size:56px;line-height:1.3;direction:ltr;margin-top:6px}
 .sent{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin-top:8px;font-size:var(--t2)}
 .sent b{color:var(--pri)}
 details.grp{border-bottom:1px solid var(--line)}
 details.grp summary{cursor:pointer;font-weight:700;padding:14px 0}
-.wrow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.wrow .p{font-size:32px;text-align:center}
+.wrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wrow .p{font-size:var(--t3);line-height:1.2;text-align:center;direction:ltr}
 .wrow .s{direction:ltr;text-align:left;font-size:var(--t1);color:var(--mut)}
 .wrow .w{direction:ltr;text-align:left;font-weight:700}
 .wrow .btns{display:flex;gap:6px}
@@ -153,7 +153,7 @@ details.set summary{cursor:pointer;padding:14px 0;color:var(--mut)}
       </div>
       <div class="small mut" id="micHint" style="margin-top:6px"></div>
       <button class="go" id="check">בדיקה</button>
-      <div class="help"><button id="toPick">4 אפשרויות</button><button id="hint">רמז בתמונה</button><button id="skip">לא יודעת</button></div>
+      <div class="help"><button id="toPick">4 אפשרויות</button><button id="skip">לא יודעת</button></div>
     </div>
     <div id="fb" class="fb" hidden></div>
   </div>
@@ -283,7 +283,7 @@ const heAlts=w=>w.he.flatMap(h=>h.split(/[\/,;]/)).map(s=>s.trim()).filter(Boole
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
 const EX=Object.fromEntries(Object.entries(window.EXAMPLES||{}).map(([k,v])=>[slug(k),v]));
 /* words she adds herself get a simple ready-made sentence */
-const ex=w=>EX[slug(w.en)]||['',`Today I learned the word "${w.en}".`];
+const ex=w=>EX[slug(w.en)]||['',`This is the word "${w.en}".`];
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* the example: in Hebrew-to-English the word stays blank until it is answered */
 function showEx(w,open){const[p,s]=ex(w),hide=opt.dir==='he'&&!open;
@@ -304,7 +304,6 @@ function drawOptions(w){const en=opt.dir==='en';G.opts=options(w);
 $('#opts').onclick=e=>{const b=e.target.closest('button');if(!b||G.done)return;const en=opt.dir==='en',o=G.opts[+(b.dataset.s??b.dataset.i)],t=en?heAlts(o)[0]:o.en;
   if(b.dataset.s!==undefined){say([{text:t,language:en?'he':'en'}]);return}
   const w=G.list[G.i];grade(w,o===w,t,'',false)};
-$('#hint').onclick=()=>{$('#pic').hidden=false;$('#hint').hidden=true};
 $('#toPick').onclick=()=>{if(G.done)return;stopRec();G.help=true;drawOptions(G.list[G.i]);$('#actions').hidden=true;$('#choice').hidden=false};
 $('#toType').onclick=()=>{G.help=false;$('#choice').hidden=true;$('#actions').hidden=false};
 $('#quit').onclick=()=>{stopRec();try{speechSynthesis.cancel()}catch(e){}renderHome();show('home')};
@@ -316,7 +315,7 @@ function card(){const w=G.list[G.i],en=opt.dir==='en';G.done=false;
   const a=$('#ans');a.value='';a.dir=en?'rtl':'ltr';a.placeholder=en?'כותבים כאן בעברית':'English word';
   alts=[];stopRec();
   $('#micHint').textContent=SR?'אפשר גם ללחוץ על המיקרופון ולומר.':'';
-  $('#fb').hidden=true;G.help=false;$('#actions').hidden=false;$('#choice').hidden=true;$('#hint').hidden=!ex(w)[0];showEx(w,false);dots();if(en)say([{text:w.en,language:'en'}]);
+  $('#fb').hidden=true;G.help=false;$('#actions').hidden=false;$('#choice').hidden=true;showEx(w,false);dots();if(en)say([{text:w.en,language:'en'}]);
   if(matchMedia('(pointer:fine)').matches)a.focus({preventScroll:true})}
 function norm(s,lang){s=String(s||'').toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
   if(lang==='he')s=s.replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]));else s=s.replace(/^(to|a|an|the) /,'');return s}
@@ -432,7 +431,7 @@ $('#start').onclick=()=>start(pick(pool(),opt.n));
 $('#check').onclick=()=>check();
 $('#skip').onclick=()=>check(true);
 $('#ans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};
-$('#sayQ').onclick=()=>{const w=G.list[G.i];if(!w)return;say(opt.dir==='en'?[{text:w.en,language:'en'}]:[{text:w.he[0],language:'he'}])};
+$('#sayQ').onclick=()=>{const w=G.list[G.i];if(!w)return;$('#pic').hidden=!ex(w)[0];say(opt.dir==='en'?[{text:w.en,language:'en'}]:[{text:w.he[0],language:'he'}])};
 $('#again').onclick=()=>start(pick(pool(),opt.n));
 $('#redoMiss').onclick=()=>start(G.res.filter(x=>x&&!x.ok).map(x=>x.w));
 $('#toHome').onclick=()=>{renderHome();show('home')};
