@@ -142,3 +142,8 @@ window.HOME_WORDS = [
   {en:"dream",he:["חלום", "לחלום"],list:"Unit 2 - Cats"},
   {en:"next day",he:["למחרת", "היום הבא", "יום אחרי"],list:"Unit 2 - Cats"},
 ];
+
+// רשימות לתרגול נפרד. כל מילה כאן צריכה להופיע גם ב-HOME_WORDS למעלה.
+window.WORD_SETS = [
+  {name:"יום שישי 25/12", words:["plot","quickly","recommend","review","safe","said","saw","scary","stay","stop","thought","title","touch","village","villain","wide","wise","writer"]},
+];

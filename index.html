@@ -120,6 +120,7 @@ details.set summary{cursor:pointer;padding:14px 0;color:var(--mut)}
     <div class="mut">כל מילה נכונה = נקודה. 100 נקודות = 20 ₪</div>
     <button class="big" id="start">מתחילים!</button>
     <div class="small mut status" id="poolInfo"></div>
+    <div id="sets"></div>
     <details class="set"><summary>שינוי הגדרות</summary>
     <div class="lbl">כמה מילים?</div>
     <div class="row" style="justify-content:center" id="optN"></div>
@@ -256,16 +257,20 @@ const nis=p=>(p*RATE).toFixed(2)+' ₪';
 function earn(id){const k=day();const ids=(S.days[k]||{}).ids||[];if(ids.includes(id))return false;put('days',k,{ids:[...ids,id]});return true}
 
 const allWords=()=>{const m=new Map();for(const w of[...BUILT,...HOME,...Object.values(S.words)])m.set(slug(w.en),w);return[...m.values()]};
+const SETS=(window.WORD_SETS||[]).map(x=>({name:x.name,key:'set:'+x.name,ids:new Set(x.words.map(slug))}));
 let opt={n:5,dir:'en',pool:HOME.length?'school':'all'};
 try{Object.assign(opt,JSON.parse(localStorage.getItem(LK+'-opt')||'{}'))}catch(e){}
-function pool(){let w=allWords();if(opt.pool==='school')w=w.filter(x=>x.src==='h');if(opt.pool==='mine')w=w.filter(x=>x.src==='m');if(opt.pool==='grade')w=w.filter(x=>x.src==='b');if(opt.pool==='miss')w=w.filter(x=>{const p=S.prog[x.id];return p&&p.wrong>0&&p.box<3});return w}
+const POOLS=()=>[...SETS.map(x=>[x.key,'📅 '+x.name]),['school','👑 המילים של המלכה'],['all','הכל'],['mine','מילים שהוספתי'],['grade','מאגר כיתה ו'],['miss','טעויות']];
+if(!POOLS().some(p=>p[0]===opt.pool))opt.pool=HOME.length?'school':'all';
+function pool(){let w=allWords();const st=SETS.find(x=>x.key===opt.pool);if(st)return w.filter(x=>st.ids.has(slug(x.en)));if(opt.pool==='school')w=w.filter(x=>x.src==='h');if(opt.pool==='mine')w=w.filter(x=>x.src==='m');if(opt.pool==='grade')w=w.filter(x=>x.src==='b');if(opt.pool==='miss')w=w.filter(x=>{const p=S.prog[x.id];return p&&p.wrong>0&&p.box<3});return w}
 function pick(list,n){const now=Date.now();const sc=w=>{const p=S.prog[w.id];if(!p)return 2+Math.random();if(p.box===0)return Math.random()*.5;if(p.last+IV[p.box]*864e5<=now)return 1+Math.random();return 3+p.box+Math.random()};return[...list].sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
 
 /* ---------- home ---------- */
 function chips(el,key,items){el.innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${opt[key]==v}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;opt[key]=key==='n'?+b.dataset.v:b.dataset.v;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome()}}
 function renderHome(){chips($('#optN'),'n',[[5,'5'],[8,'8'],[10,'10']]);chips($('#optDir'),'dir',[['en','אנגלית ← עברית'],['he','עברית ← אנגלית']]);
-  chips($('#optPool'),'pool',[['school','👑 המילים של המלכה'],['all','הכל'],['mine','מילים שהוספתי'],['grade','מאגר כיתה ו'],['miss','טעויות']]);
-  const n=pool().length;$('#poolInfo').textContent=n?`${Math.min(opt.n,n)} מילים קצרות וסיימנו`:(opt.pool==='miss'?'אין טעויות לתרגל. כל הכבוד!':'אין עדיין מילים כאן. מוסיפים בלשונית "מילים".');$('#start').disabled=!n;$('#start').style.opacity=n?1:.5}
+  chips($('#optPool'),'pool',POOLS());
+  $('#sets').innerHTML=SETS.map(x=>`<button class="ghost" data-set="${esc(x.key)}" style="width:100%;margin-top:10px;min-height:56px">📅 ${esc(x.name)} · ${x.ids.size} מילים</button>`).join('');
+  const n=pool().length;$('#poolInfo').textContent=n?`${Math.min(opt.n,n)} מילים · ${POOLS().find(p=>p[0]===opt.pool)[1]}`:(opt.pool==='miss'?'אין טעויות לתרגל. כל הכבוד!':'אין עדיין מילים כאן. מוסיפים בלשונית "מילים".');$('#start').disabled=!n;$('#start').style.opacity=n?1:.5}
 function renderCoin(){const p=weekPts(weekOf(day()));$('#coinTxt').textContent=`${p} נק' · ${nis(p)}`}
 function setSync(){$('#sync').textContent='ההתקדמות נשמרת בטלפון הזה.'+(HOME.length?` יש ${HOME.length} מילים מדפי בית הספר.`:'')}
 
@@ -397,7 +402,7 @@ $('#bkLoad').onclick=()=>{const b=$('#bkLoad');try{const j=JSON.parse(decodeURIC
 $('#savePrev').onclick=()=>{let n=0;for(const x of prev){const id='w-'+slug(x.en);if(id==='w-'||!x.he.length)continue;put('words',id,{id,en:x.en,he:x.he,src:'m',added:Date.now()});n++}
   const skipped=prev.length-n;prev=[];$('#preview').hidden=true;$('#txt').value='';status(`נשמרו ${n} מילים.`+(skipped?` ${skipped} דולגו כי חסר בהן תרגום.`:''));renderWords();renderHome()};
 function stars(id){const b=(S.prog[id]||{}).box||0;return '★'.repeat(b)+'☆'.repeat(5-b)}
-function renderBrowse(){const g=new Map();for(const w of HOME){const k=w.list||'בית הספר';if(!g.has(k))g.set(k,[]);g.get(k).push(w)}
+function renderBrowse(){const g=new Map();for(const x of SETS)g.set('📅 '+x.name,allWords().filter(w=>x.ids.has(slug(w.en))));for(const w of HOME){const k=w.list||'בית הספר';if(!g.has(k))g.set(k,[]);g.get(k).push(w)}
   const mine=Object.values(S.words);if(mine.length)g.set('מילים שהוספתי',mine);
   const h=new Set(HOME.map(w=>slug(w.en)));g.set('מאגר כיתה ו',BUILT.filter(w=>!h.has(slug(w.en))));
   const open=new Set([...document.querySelectorAll('#browse details[open]')].map(d=>d.dataset.k));
@@ -422,6 +427,7 @@ $('#weeks').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const
 function renderAll(){renderHome();renderCoin();renderWords();renderPoints()}
 
 /* ---------- events ---------- */
+$('#sets').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;opt.pool=b.dataset.set;try{localStorage.setItem(LK+'-opt',JSON.stringify(opt))}catch(e){}renderHome();start(pick(pool(),opt.n))};
 $('#start').onclick=()=>start(pick(pool(),opt.n));
 $('#check').onclick=()=>check();
 $('#skip').onclick=()=>check(true);
